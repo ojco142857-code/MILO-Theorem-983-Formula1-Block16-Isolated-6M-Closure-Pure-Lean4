@@ -1,0 +1,25 @@
+VERIFICACIÓN FORMAL FINAL EN LEAN 4.36.0 — TEOREMA #983 DE MILO (f1_16)
+=========================================================================
+Fecha local (Honda, Tolima): 2026-12-30
+Toolchain: leanprover/lean4:v4.36.0 (núcleo puro sin Mathlib)
+Fuente original: FORMAL_N3/CierreAislado6M_8_55.lean (línea 220)
+Compilación en serie: LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS=0
+
+Resultados de compilación:
+- Teorema983F116.lean            -> EXIT_CODE_1 = 0
+- Teorema983F116Verificado.lean  -> EXIT_CODE_2 = 0
+- Conteo de `sorry`: 0
+- Conteo de `sorryAx`: 0
+- Uso de `native_decide`: 0
+
+Auditoría `#print axioms`:
+- 'MILO.Teorema983.teorema_983_f1_16' does not depend on any axioms
+- 'MILO.Teorema983.motor1_bloque_j_160_169' depends on axioms: [propext, Quot.sound]
+- 'MILO.Teorema983.motor2_pasaQR6M_sound' depends on axioms: [propext]
+- 'MILO.Teorema983.motor3_clasificacion_bloque_160_169' does not depend on any axioms
+- 'MILO.Teorema983.motor4_testigo_sobreviviente_j163' does not depend on any axioms
+- 'MILO.Teorema983.teorema_maestro_983' depends on axioms: [propext, Quot.sound]
+
+Auditoría independiente SymPy:
+- j=161: 17 ∣ g(161)=93925; 9 valores activos con 2003 candidatos K
+- 2002 eliminados por pasaQR6M; 1 único sobreviviente (j=163, g=95225, K=24451, L1^2=3687138016, N_*=14826953 > 6034536) (SYMPY_ALL_OK)

@@ -1,0 +1,156 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Exclusi\'on exacta del bloque 16 de la F\'ormula 1 (\texttt{f1\_16}) en la franja aislada $N_* \le 6{,}034{,}536$ del sector $17 \mid m_G$}\\[0.5em]
+{\large Teorema \#983 del \'Indice Maestro de MILO (\texttt{f1\_16})}\\[0.8em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad --- \quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 30 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En la investigaci\'on sobre cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos, distintos y primitivos con las ocho sumas m\'agicas iguales, la Secci\'on 8.55 del Nivel 3 ($N_3$) cierra el punto aislado $k_1 = t = m_0 = 1$ en toda la franja $1 \le N_* \le 6{,}034{,}536$ del sector $17 \mid m_G$ con $\left(\frac{N_*}{17}\right) = -1$ descomponiendo la F\'ormula 1 ($g(j) = (83{,}521 + (2j+1)^2)/2$, $0 \le j < 204$) en veinte bloques certificados. El Teorema \#983 del \'Indice Maestro de MILO (\texttt{f1\_16}) certifica en el n\'ucleo puro de Lean 4.36.0 (sin Mathlib, sin \texttt{native\_decide} y con cero axiomas en \texttt{f1\_16}) la exclusi\'on completa del bloque 16 ($j \in [160, 169]$, $g(j) \in [93{,}281,\, 99{,}221]$). El bloque exhibe dos fen\'omenos estructurales notables: en $j = 161$ ($2j+1 = 323 = 17 \cdot 19$) se activa exactamente la cl\'ausula $17 \mid g(161) = 93{,}925$; y sobre los $2{,}003$ candidatos $K$ de los nueve valores coprimos con $17$, $2{,}002$ caen en la criba de quince m\'odulos \texttt{pasaQR6M} y el \'unico sobreviviente ($j = 163$, $g = 95{,}225$, $K = 24{,}451$, $L_1^2 = 3{,}687{,}138{,}016$) supera \texttt{pasaFiltrosN854} pero queda descartado por la frontera $N_* = 14{,}826{,}953 > 6{,}034{,}536$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado m\'agico de cuadrados, Nivel 3 ($N_3$), franja aislada $N_* \le 6{,}034{,}536$, bloque \texttt{f1\_16}, criba de residuos cuadr\'aticos, Lean 4.36.0 puro.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema abierto del cuadrado m\'agico $3\times 3$ de cuadrados perfectos pide determinar si existen nueve enteros estrictamente positivos y distintos cuyos cuadrados ($+z^2 > 0$, $z \in \Z_{>0}$), dispuestos en una matriz $3\times 3$ primitiva, igualen las ocho sumas m\'agicas. La literatura de referencia —Bremner~\cite{Bremner1999}, Cain~\cite{Cain2019}, Rome--Yamagishi~\cite{RomeYamagishi2023} y Auel--Singer~\cite{AuelSinger2024}— relaciona el problema con aritm\'etica gaussiana en $\Z[i]$ y curvas el\'ipticas.
+
+En el sistema MILO, los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) est\'an cerrados formalmente. En el Nivel 3 ($N_3$), la Secci\'on 8.55 (\path{FORMAL_N3/CierreAislado6M_8_55.lean}) cierra exhaustivamente el punto aislado $k_1 = t = m_0 = 1$ hasta $N_* \le 6{,}034{,}536$ en el sector $17 \mid m_G$, $\left(\frac{N_*}{17}\right) = -1$, logrando el salto de umbral $N_* \ge 6{,}034{,}553$. El Teorema \#983 (\texttt{f1\_16}) formaliza el decimosexto bloque ($160 \le j \le 169$) de la F\'ormula 1: $g(j) = (83{,}521 + (2j+1)^2)/2$.
+
+\medskip
+\noindent\textbf{Enunciado formal (Teorema \#983 de MILO, \texttt{f1\_16}).}
+\emph{Se cumple la igualdad booleana certificada en n\'ucleo puro}
+\[
+\mathrm{f1Libre}(160, 10) = \mathrm{true},
+\]
+\emph{la cual, acoplada a \texttt{allRange\_sound} y a la correcci\'on de la criba \texttt{pasaQR6M}, certifica que ning\'un $j \in [160, 169]$ produce soluci\'on coprima $(g(j), K_1, L_1, N_*)$ del sistema $8K_1^2 = g(j)^2 - 289 N_*$, $9K_1^2 + L_1^2 = g(j)^2$ con $1 \le N_* \le 6{,}034{,}536$, $17 \nmid g(j)$ y filtros de la Secci\'on 8.54.}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+Este resultado cierra incondicionalmente el bloque 16 ($160 \le j \le 169$) de la F\'ormula 1 en el punto aislado $k_1 = t = m_0 = 1$ de la franja $N_* \le 6{,}034{,}536$. No cierra por s\'i solo los dem\'as bloques de la Secci\'on 8.55, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+\section{Motores estructurales y auditor\'ia exacta del bloque $j \in [160, 169]$}
+
+Al igual que en el bloque previo \texttt{f1\_15}, la ecuaci\'on $8K_1^2 = g^2 - 289 N_*$ con $17 \nmid g$ fuerza $K_1 \equiv \pm 61g \pmod{289}$ ($8 \cdot 61^2 = 103 \cdot 289 + 1$, $61 + 228 = 289$), y $g \le 125{,}282$ limita el cociente a $0 \le q < 150$. Los cuatro motores de \path{Teorema983F116Verificado.lean} certifican:
+\begin{itemize}
+\item \textbf{Motor 1 (\path{motor1_bloque_j_160_169}).} Puente universal para todo entero $j \in [160, 169]$: se cumple $\mathrm{gLibre6M}(g(j)) = \mathrm{true}$.
+\item \textbf{Motor 2 (\path{motor2_pasaQR6M_sound}).} Correcci\'on universal $\mathrm{pasaQR6M}(L^2) = \mathrm{true}$ para todo $L \in \N$, sobre los quince m\'odulos
+\[
+\mathcal{M} = \{16, 9, 5, 7, 11, 13, 19, 23, 29, 31, 37, 41, 43, 47, 53\}.
+\]
+\item \textbf{Motor 3 (\path{motor3_clasificacion_bloque_160_169}).} Certifica la partici\'on exacta del bloque: en $j = 161$ ($2j+1 = 323 = 17 \cdot 19$), $g(161) = 93{,}925 = 17 \cdot 5{,}525$ satisface $17 \mid g(161)$ (excluido por la hip\'otesis $17 \nmid g$), mientras que los nueve restantes son todos impares, coprimos con $17$ y contenidos en $[93{,}281,\, 99{,}221] \subset [1, 125{,}282]$.
+\item \textbf{Motor 4 (\path{motor4_testigo_sobreviviente_j163}).} Certifica el \'unico sobreviviente de \texttt{pasaQR6M} en los $2{,}003$ candidatos activos del bloque: $j = 163$, $g = 95{,}225$, $c = 228$, $r_0 = 175$, $q = 84$, $K = 24{,}451$, $L_1^2 = 3{,}687{,}138{,}016$ (pasa los quince m\'odulos cuadr\'aticos), cuyo $N_* = 14{,}826{,}953$ cumple incluso \texttt{pasaFiltrosN854} ($N_* \equiv 1 \pmod 8$, $N_* \equiv 12 \pmod{17}$, $3 \nmid N_*$) y $\gcd(g, N_*) = 1$, pero excede estrictamente la frontera $6{,}034{,}536$.
+\end{itemize}
+
+\begin{center}
+\tablacaption{Tabla 1: Desglose exacto del bloque 16 ($160 \le j \le 169$) verificado en SymPy y Lean 4.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrrrrr}
+\hline
+$j$ & $2j+1$ & $g(j)$ & $g\bmod 17$ & $r_{61}$ & $r_{228}$ & $K$ v\'al. & Sobr.\ QR & Sobr.\ $N_*$ \\
+\hline
+160 & 321 & 93\,281 &  2 &  20 & 269 & 215 & 0 & 0 \\
+161 & 323 & 93\,925 &  0 & --- & --- &   0 & 0 & 0 \\
+162 & 325 & 94\,573 &  2 & 224 &  65 & 218 & 0 & 0 \\
+163 & 327 & 95\,225 &  8 & 114 & 175 & 220 & 1 & 0 \\
+164 & 329 & 95\,881 &  1 & 248 &  41 & 221 & 0 & 0 \\
+165 & 331 & 96\,541 & 15 &  48 & 241 & 223 & 0 & 0 \\
+166 & 333 & 97\,205 & 16 &  92 & 197 & 224 & 0 & 0 \\
+167 & 335 & 97\,873 &  4 &  91 & 198 & 226 & 0 & 0 \\
+168 & 337 & 98\,545 & 13 &  45 & 244 & 227 & 0 & 0 \\
+169 & 339 & 99\,221 &  9 & 243 &  46 & 229 & 0 & 0 \\
+\hline
+\textbf{Tot.} & --- & $[93281,99221]$ & $1$ m\'ult.\ $17$ & --- & --- & \textbf{2\,003} & \textbf{1} & \textbf{0} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{An\'alisis del \'unico sobreviviente QR en $j = 163$}
+
+A diferencia del bloque previo \texttt{f1\_15} (donde ning\'un candidato super\'o \texttt{pasaQR6M}), el bloque \texttt{f1\_16} proporciona un testigo no trivial que confirma la necesidad efectiva de la compuerta de frontera $N_* \le 6{,}034{,}536$ dentro de \texttt{gLibre6M}. En $j = 163$, el par $(g, K) = (95{,}225,\, 24{,}451)$ produce
+\[
+L_1^2 = g^2 - 9K^2 = 9{,}067{,}800{,}625 - 5{,}380{,}662{,}609 = 3{,}687{,}138{,}016,
+\]
+cuyos quince residuos m\'odulo $\mathcal{M}$ son $(0, 7, 1, 2, 1, 3, 11, 12, 6, 0, 30, 21, 31, 1, 43)$, todos residuos cuadr\'aticos exactos. Adem\'as, el entero asociado
+\[
+N_* = \frac{g^2 - 8K^2}{289} = \frac{4{,}284{,}989{,}417}{289} = 14{,}826{,}953
+\]
+satisface simult\'aneamente $N_* \equiv 1 \pmod 8$, $N_* \equiv 12 \pmod{17}$ ($\left(\frac{12}{17}\right) = -1$), $3 \nmid N_*$ y $\gcd(g, N_*) = 1$. Sin embargo, $N_* - 6{,}034{,}536 = 8{,}792{,}417 > 0$ sit\'ua este candidato fuera de la franja aislada, y la acotaci\'on exacta $60{,}721^2 = 3{,}687{,}039{,}841 < 3{,}687{,}138{,}016 < 3{,}687{,}161{,}284 = 60{,}722^2$ confirma que $L_1^2$ tampoco es un cuadrado perfecto en $\Z$.
+
+\begin{center}
+\tablacaption{Tabla 2: Residuos cuadr\'aticos exactos de $L_1^2 = 3{,}687{,}138{,}016$ ($j = 163$) en los quince m\'odulos.}
+{\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{rrrr|rrrr}
+\hline
+M\'odulo $m$ & $L_1^2 \bmod m$ & Ra\'iz $u$ & $u^2 \bmod m$ & M\'odulo $m$ & $L_1^2 \bmod m$ & Ra\'iz $u$ & $u^2 \bmod m$ \\
+\hline
+16 &  0 &  0 &  0 & 29 &  6 &  8 &  6 \\
+ 9 &  7 &  4 &  7 & 31 &  0 &  0 &  0 \\
+ 5 &  1 &  1 &  1 & 37 & 30 & 17 & 30 \\
+ 7 &  2 &  3 &  2 & 41 & 21 & 12 & 21 \\
+11 &  1 &  1 &  1 & 43 & 31 & 17 & 31 \\
+13 &  3 &  4 &  3 & 47 &  1 &  1 &  1 \\
+19 & 11 &  7 & 11 & 53 & 43 & 19 & 43 \\
+23 & 12 &  9 & 12 & --- & --- & --- & --- \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Verificaci\'on formal en Lean 4.36.0 (n\'ucleo puro)}
+
+Los m\'odulos \path{Teorema983F116.lean} y \path{Teorema983F116Verificado.lean} compilan en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}) en Lean 4.36.0 puro (sin Mathlib) con \texttt{EXIT\_CODE = 0}, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide} y sin \texttt{Classical.choice} (Tabla~3).
+
+Cabe destacar el perfil minimalista de axiomas alcanzado en este paquete: el Teorema \#983 original (\path{teorema_983_f1_16}), la clasificaci\'on completa del bloque (\path{motor3_clasificacion_bloque_160_169}) y el testigo exacto del \'unico sobreviviente QR (\path{motor4_testigo_sobreviviente_j163}) se verifican por reducci\'on puramente computacional en el n\'ucleo de Lean 4 con \texttt{0} axiomas; la correcci\'on universal de la criba \path{motor2_pasaQR6M_sound} depende \'unicamente de \texttt{[propext]}; y el puente universal \path{motor1_bloque_j_160_169} junto con \path{teorema_maestro_983} dependen \'unicamente de \texttt{[propext, Quot.sound]}. La auditor\'ia independiente en SymPy reproduce exactamente los $2{,}003$ candidatos $K$, los $2{,}002$ rechazos por \texttt{pasaQR6M}, el m\'ultiplo $17 \mid g(161)$ y los par\'ametros exactos del testigo $j = 163$.
+
+\begin{center}
+\tablacaption{Tabla 3: Correspondencia formal y axiomas certificados (\texttt{\#print axioms}) en Lean 4.36.0 puro.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{5.5cm}p{6.0cm}p{3.6cm}}
+\hline
+Declaraci\'on Lean 4 & Contenido matem\'atico & Axiomas \\
+\hline
+\path{teorema_983_f1_16} & Teorema \#983 (\texttt{f1\_16}): $\mathrm{f1Libre}(160,10)=\mathrm{true}$ & \texttt{0} axiomas \\
+\path{motor1_bloque_j_160_169} & Puente universal $\forall j \in [160,169], \mathrm{gLibre6M}(g(j))$ & \texttt{[propext, Quot.sound]} \\
+\path{motor2_pasaQR6M_sound} & Correcci\'on $\forall L \in \N, \mathrm{pasaQR6M}(L^2)=\mathrm{true}$ & \texttt{[propext]} \\
+\path{motor3_clasificacion_bloque_160_169} & Clasificaci\'on de $j=161$ ($17 \mid g$) y los $9$ activos & \texttt{0} axiomas \\
+\path{motor4_testigo_sobreviviente_j163} & Testigo \'unico $j=163$ ($N_*=14{,}826{,}953 > 6{,}034{,}536$) & \texttt{0} axiomas \\
+\path{teorema_maestro_983} & Conjunci\'on maestra de \#983 y Motores 1--4 & \texttt{[propext, Quot.sound]} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999} A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{Cain2019} J.~Cain, \emph{Gaussian integers and magic squares of squares}, manuscrito t\'ecnico (2019).
+\bibitem{RomeYamagishi2023} N.~Rome y S.~Yamagishi, \emph{On the $3\times 3$ magic square of squares problem}, preprint (2023).
+\bibitem{AuelSinger2024} A.~Auel y S.~Singer, \emph{Arithmetic geometry of magic squares of squares}, preprint (2024).
+\bibitem{MILO855} Proyecto MILO, \emph{Secci\'on 8.55 — Cierre aislado $6\text{M}$}, archivo \path{FORMAL_N3/CierreAislado6M_8_55.lean}, l\'ineas 67--241 (2026).
+\bibitem{Demo983} G.~A.~Rojas Avil\'es, \emph{Demostraci\'on completa del Teorema \#983 de MILO (\texttt{f1\_16})}, documento adjunto \path{Demostracion_Completa_Teorema_983.pdf} (2026).
+\end{thebibliography}
+
+\end{document}

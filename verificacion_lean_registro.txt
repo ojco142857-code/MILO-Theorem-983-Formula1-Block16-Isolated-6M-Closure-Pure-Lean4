@@ -1,0 +1,12 @@
+[2026-12-30] Compilación Lean 4.36.0 puro (LEAN_NUM_THREADS=1, -j 1)
+Comando 1: lean -j 1 -o /tmp/t983_build/Teorema983F116.olean Teorema983F116.lean
+T983_EXIT_1=0
+
+Comando 2: lean -j 1 -o /tmp/t983_build/Teorema983F116Verificado.olean Teorema983F116Verificado.lean
+'MILO.Teorema983.teorema_983_f1_16' does not depend on any axioms
+'MILO.Teorema983.motor1_bloque_j_160_169' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema983.motor2_pasaQR6M_sound' depends on axioms: [propext]
+'MILO.Teorema983.motor3_clasificacion_bloque_160_169' does not depend on any axioms
+'MILO.Teorema983.motor4_testigo_sobreviviente_j163' does not depend on any axioms
+'MILO.Teorema983.teorema_maestro_983' depends on axioms: [propext, Quot.sound]
+T983_EXIT_2=0

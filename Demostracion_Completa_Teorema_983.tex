@@ -1,0 +1,187 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Demostraci\'on completa del Teorema \#983 de MILO (\texttt{f1\_16})}\\[0.5em]
+{\large Exclusi\'on exacta del bloque $j \in [160, 169]$ de la F\'ormula 1 en la franja aislada $N_* \le 6{,}034{,}536$}\\[0.8em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad --- \quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 30 de diciembre de 2026}
+\end{center}
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento presenta la demostraci\'on paso a paso, autocontenida y verificada en el n\'ucleo puro de Lean 4.36.0 (sin Mathlib) del Teorema \#983 del \'Indice Maestro de MILO (\texttt{f1\_16}), procedente de \path{FORMAL_N3/CierreAislado6M_8_55.lean} (l\'inea 220), dentro de la investigaci\'on sobre cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \Z_{>0}$), distintos y primitivos con las ocho sumas m\'agicas iguales.
+
+En la Secci\'on 8.55 del Nivel 3 ($N_3$), el cierre del punto aislado $k_1 = t = m_0 = 1$ en toda la franja $1 \le N_* \le 6{,}034{,}536$ del sector $17 \mid m_G$ con $N_*$ no residuo cuadr\'atico m\'odulo $17$ parametriza los valores $|g|$ mediante la F\'ormula 1 ($g(j) = (83{,}521 + (2j+1)^2)/2$, $0 \le j < 204$) y la F\'ormula 2 ($83{,}521 + 4j^2$, $1 \le j \le 102$). El Teorema \#983 certifica el bloque 16 ($160 \le j \le 169$) de la F\'ormula 1.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#983 y motores estructurales.}
+\begin{enumerate}
+\item \textbf{(Teorema \#983, \texttt{f1\_16})} $\mathrm{f1Libre}(160, 10) = \mathrm{true}$.
+\item \textbf{(Motor 1)} Para todo $j \in \N$ con $160 \le j < 170$, $\mathrm{gLibre6M}((83{,}521 + (2j+1)^2)/2) = \mathrm{true}$.
+\item \textbf{(Motor 2)} Para todo $L \in \N$, $\mathrm{pasaQR6M}(L^2) = \mathrm{true}$.
+\item \textbf{(Motor 3)} En $j = 161$ se cumple $g(161) = 93{,}925$ y $17 \mid 93{,}925$, mientras que los otros nueve valores $g(j)$ ($j \in [160, 169] \setminus \{161\}$) son impares, coprimos con $17$ y contenidos en $[93{,}281,\, 99{,}221] \subset [1, 125{,}282]$.
+\item \textbf{(Motor 4)} El \'unico candidato que supera \texttt{pasaQR6M} en todo el bloque es $(j = 163, g = 95{,}225, c = 228, r_0 = 175, q = 84, K = 24{,}451)$, con $L_1^2 = 3{,}687{,}138{,}016$ y $N_* = 14{,}826{,}953 > 6{,}034{,}536$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+La demostraci\'on cierra incondicionalmente el bloque 16 ($160 \le j \le 169$) de la F\'ormula 1 en el punto aislado $k_1 = t = m_0 = 1$ de la franja $N_* \le 6{,}034{,}536$. No cierra por s\'i sola los dem\'as bloques de la Secci\'on 8.55, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+\section{Paso 1: Reducci\'on m\'odulo $289$ y cota exhaustiva sobre $q$}
+
+De las identidades $8K_1^2 = g^2 - 289 N_*$ y $8L_1^2 = 2601 N_* - g^2$ se elimina $N_*$ para obtener $9K_1^2 + L_1^2 = g^2$, luego $L_1^2 = g^2 - 9K_1^2 \ge 0$. Usando $8 \cdot 61^2 = 29{,}768 = 103 \cdot 289 + 1$, $289 \mid (g^2 - 8K_1^2)$ y $17 \nmid g$, todo candidato $K_1 \ge 0$ cumple $K_1 \equiv 61g$ o $K_1 \equiv 228g \pmod{289}$ ($61 + 228 = 289$), luego $K_1 = r_0 + 289q$. Como $N_* \le 6{,}034{,}536$ impone $g \le 125{,}282$ y $3K_1 \le g \implies K_1 \le 41{,}760 < 289 \cdot 150 = 43{,}350$, el rango $0 \le q < 150$ es exhaustivo.
+
+\section{Paso 2: Correcci\'on universal de \texttt{allRange} y de \texttt{pasaQR6M} (Motores 1 y 2)}
+
+Por inducci\'on sobre $n \in \N$, $\mathrm{allRange}(a, n, f) = \mathrm{true}$ implica $f(x) = \mathrm{true}$ para todo $x \in [a, a+n-1]$. Aplicado a $a = 160$, $n = 10$ y \texttt{f1\_16}, esto demuestra el Motor 1: $\forall j \in [160, 169],\, \mathrm{gLibre6M}(g(j)) = \mathrm{true}$.
+
+Asimismo, para cada m\'odulo $m \in \mathcal{M} = \{16, 9, 5, 7, 11, 13, 19, 23, 29, 31, 37, 41, 43, 47, 53\}$, la invariancia $f(L^2) = f((L \bmod m)^2)$ y la verificaci\'on finita sobre $\mathrm{Fin}\,m$ certifican $\forall L \in \N,\, \mathrm{pasaQR6M}(L^2) = \mathrm{true}$ (Motor 2). Por contrarrec\'iproco, si $\mathrm{pasaQR6M}(g^2 - 9K_1^2) = \mathrm{false}$, es imposible que $g^2 - 9K_1^2$ sea un cuadrado perfecto $L_1^2$.
+
+\section{Paso 3: Clasificaci\'on del bloque $j \in [160, 169]$ y factor $17 \mid g(161)$ (Motor 3)}
+
+Como $83{,}521 = 17^4 \equiv 0 \pmod{17}$ y $83{,}521 \equiv 1 \pmod 8$, para todo $j \in \N$ el entero $g(j) = (83{,}521 + (2j+1)^2)/2$ es impar ($g(j) \equiv 1 \pmod 4$) y satisface $17 \mid g(j) \iff 17 \mid (2j+1)$. En el bloque $160 \le j \le 169$, los diez impares $2j+1$ recorren $[321, 339]$, intervalo que contiene exactamente un m\'ultiplo de $17$:
+\begin{align*}
+j = 161 &\implies 2j + 1 = 323 = 17 \cdot 19,\\
+g(161) &= \frac{83{,}521 + 323^2}{2} = \frac{187{,}850}{2} = 93{,}925 = 17 \cdot 5{,}525.
+\end{align*}
+Por tanto, $j = 161$ queda descartado de inmediato por la cl\'ausula $g \bmod 17 = 0$ de \texttt{gLibre6M}. Los nueve valores restantes son todos impares, coprimos con $17$ y crecen estrictamente desde $g(160) = 93{,}281$ hasta $g(169) = 99{,}221 \le 125{,}282$, ingresando al examen completo de los $2{,}003$ pares admisibles $(g(j), K_1)$ (Tabla~1).
+
+\begin{center}
+\tablacaption{Tabla 1: Par\'ametros aritm\'eticos exactos del bloque $j \in [160, 169]$ (F\'ormula 1).}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrrrrr}
+\hline
+$j$ & $2j+1$ & $g(j)$ & $g\bmod 17$ & $r_{61}$ & $r_{228}$ & $K$ v\'al. & QR $= \mathrm{true}$ & Copr.\ $N_*$ \\
+\hline
+160 & 321 & 93\,281 &  2 &  20 & 269 & 215 & 0 & 0 \\
+161 & 323 & 93\,925 &  0 & --- & --- &   0 & 0 & 0 \\
+162 & 325 & 94\,573 &  2 & 224 &  65 & 218 & 0 & 0 \\
+163 & 327 & 95\,225 &  8 & 114 & 175 & 220 & 1 & 0 \\
+164 & 329 & 95\,881 &  1 & 248 &  41 & 221 & 0 & 0 \\
+165 & 331 & 96\,541 & 15 &  48 & 241 & 223 & 0 & 0 \\
+166 & 333 & 97\,205 & 16 &  92 & 197 & 224 & 0 & 0 \\
+167 & 335 & 97\,873 &  4 &  91 & 198 & 226 & 0 & 0 \\
+168 & 337 & 98\,545 & 13 &  45 & 244 & 227 & 0 & 0 \\
+169 & 339 & 99\,221 &  9 & 243 &  46 & 229 & 0 & 0 \\
+\hline
+\textbf{Tot.} & --- & $[93281,99221]$ & $1$ nulo & --- & --- & \textbf{2\,003} & \textbf{1} & \textbf{0} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Paso 4: An\'alisis del \'unico sobreviviente QR en $j = 163$ (Motor 4)}
+
+De los $2{,}003$ pares v\'alidos, exactamente $2{,}002$ fallan al menos uno de los quince m\'odulos de \texttt{pasaQR6M}. El \'unico sobreviviente ocurre en $j = 163$:
+\begin{align*}
+g(163) &= \frac{83{,}521 + 327^2}{2} = \frac{83{,}521 + 106{,}929}{2} = 95{,}225,\\
+r_0 &= (228 \cdot 95{,}225) \bmod 289 = 21{,}711{,}300 \bmod 289 = 175,\\
+K &= 175 + 289 \cdot 84 = 24{,}451.
+\end{align*}
+Para este par $(g, K) = (95{,}225,\, 24{,}451)$, calculamos exactamente
+\[
+g^2 = 9{,}067{,}800{,}625, \qquad 9K^2 = 5{,}380{,}662{,}609, \qquad L_1^2 = g^2 - 9K^2 = 3{,}687{,}138{,}016.
+\]
+Sus quince residuos m\'odulo $\mathcal{M}$ son todos residuos cuadr\'aticos:
+\begin{align*}
+L_1^2 \bmod (16, 9, 5, 7, 11, 13, 19, 23) &= (0,\, 7,\, 1,\, 2,\, 1,\, 3,\, 11,\, 12),\\
+L_1^2 \bmod (29, 31, 37, 41, 43, 47, 53) &= (6,\, 0,\, 30,\, 21,\, 31,\, 1,\, 43),
+\end{align*}
+por lo que $\mathrm{pasaQR6M}(3{,}687{,}138{,}016) = \mathrm{true}$. A continuaci\'on se eval\'ua $N_*$:
+\[
+N_* = \frac{9{,}067{,}800{,}625 - 8 \cdot 24{,}451^2}{289} = \frac{4{,}284{,}989{,}417}{289} = 14{,}826{,}953.
+\]
+Notablemente, este valor $N_* = 14{,}826{,}953$ s\'i cumple $N_* \equiv 1 \pmod 8$, $N_* \equiv 12 \pmod{17}$ (no residuo cuadr\'atico), $N_* \equiv 2 \pmod 9$ ($3 \nmid N_*$) y $\gcd(95{,}225,\, 14{,}826{,}953) = 1$, por lo que supera tanto \texttt{pasaFiltrosN854} como la coprimalidad; queda excluido de la franja aislada precisamente por la desigualdad de frontera
+\[
+N_* - 6{,}034{,}536 = 14{,}826{,}953 - 6{,}034{,}536 = 8{,}792{,}417 > 0.
+\]
+Adem\'as, una verificaci\'on directa en aritm\'etica entera exacta confirma que $L_1^2 = 3{,}687{,}138{,}016$ no es un cuadrado perfecto en $\Z$:
+\begin{align*}
+60{,}721^2 &= 3{,}687{,}039{,}841 < 3{,}687{,}138{,}016,\\
+60{,}722^2 &= 3{,}687{,}161{,}284 > 3{,}687{,}138{,}016,
+\end{align*}
+con residuos exactos $3{,}687{,}138{,}016 - 60{,}721^2 = 98{,}175$ y $60{,}722^2 - 3{,}687{,}138{,}016 = 23{,}268$.
+
+La Tabla~2 presenta la auditor\'ia m\'odulo por m\'odulo de los quince filtros de \texttt{pasaQR6M} aplicados a $L_1^2 = 3{,}687{,}138{,}016$, exhibiendo en cada m\'odulo $m \in \mathcal{M}$ una ra\'iz expl\'icita $u \in \Z/m\Z$ tal que $u^2 \equiv L_1^2 \pmod m$.
+
+\begin{center}
+\tablacaption{Tabla 2: Auditor\'ia exacta de los quince m\'odulos de \texttt{pasaQR6M} sobre $L_1^2 = 3{,}687{,}138{,}016$ ($j = 163$).}
+{\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{rrrr|rrrr}
+\hline
+M\'odulo $m$ & $L_1^2 \bmod m$ & Ra\'iz $u$ & $u^2 \bmod m$ & M\'odulo $m$ & $L_1^2 \bmod m$ & Ra\'iz $u$ & $u^2 \bmod m$ \\
+\hline
+16 &  0 &  0 &  0 & 29 &  6 &  8 &  6 \\
+ 9 &  7 &  4 &  7 & 31 &  0 &  0 &  0 \\
+ 5 &  1 &  1 &  1 & 37 & 30 & 17 & 30 \\
+ 7 &  2 &  3 &  2 & 41 & 21 & 12 & 21 \\
+11 &  1 &  1 &  1 & 43 & 31 & 17 & 31 \\
+13 &  3 &  4 &  3 & 47 &  1 &  1 &  1 \\
+19 & 11 &  7 & 11 & 53 & 43 & 19 & 43 \\
+23 & 12 &  9 & 12 & --- & --- & --- & --- \\
+\hline
+\end{tabular}}
+\end{center}
+
+As\'i queda certificada por completo la arquitectura de exclusi\'on del bloque 16 ($j \in [160, 169]$): $1$ caso descartado por $17 \mid g(161)$, $2{,}002$ candidatos $K$ descartados por \texttt{pasaQR6M}, y el \'unico sobreviviente QR ($j = 163$, $q = 84$) descartado por la frontera $N_* = 14{,}826{,}953 > 6{,}034{,}536$.
+
+\section{Paso 5: Contraste estructural con el bloque previo \texttt{f1\_15} y eficacia de la criba}
+
+La comparaci\'on entre el bloque 15 (\texttt{f1\_15}, Teorema \#982, $j \in [150, 159]$) y el bloque 16 (\texttt{f1\_16}, Teorema \#983, $j \in [160, 169]$) evidencia la robustez combinada de las tres capas de \texttt{gLibre6M}:
+\begin{enumerate}
+\item \textbf{Capa 1 (divisibilidad por $17$).} Mientras en \texttt{f1\_15} los diez valores $g(j)$ eran coprimos con $17$, en \texttt{f1\_16} aparece exactamente un m\'ultiplo de $17$ ($j = 161$, $2j + 1 = 323 = 17 \cdot 19$), lo que valida la rama de exclusi\'on directa $g \bmod 17 = 0$.
+\item \textbf{Capa 2 (criba cuadr\'atica \texttt{pasaQR6M}).} Sobre los $2{,}003$ pares v\'alidos $(g(j), K)$ de los nueve valores activos, la criba de quince m\'odulos alcanza una tasa de rechazo emp\'irica de $2{,}002 / 2{,}003 \approx 99.95\%$. La probabilidad heur\'istica de que un entero aleatorio supere simult\'aneamente los quince m\'odulos cuadr\'aticos es $\prod_{m \in \mathcal{M}} \frac{|\mathrm{QR}(m)|}{m} \approx 2.87 \times 10^{-5}$, acorde con la aparici\'on de $0$--$1$ sobrevivientes cada $2{,}000$ candidatos.
+\item \textbf{Capa 3 (frontera $N_* \le 6{,}034{,}536$ y coprimalidad).} El \'unico sobreviviente QR del bloque 16 ($j = 163$, $q = 84$) pasa todos los filtros modulares de \texttt{pasaFiltrosN854} y $\gcd(g, N_*) = 1$, demostrando que la cota de frontera $N_* \le 6{,}034{,}536$ es activa y necesaria para cerrar el bloque.
+\end{enumerate}
+
+Adicionalmente, el perfil de cotas del bloque 16 permite verificar directamente la monoton\'ia de la parametrizaci\'on $g(j) = (83{,}521 + (2j+1)^2)/2$: la diferencia consecutiva es $g(j+1) - g(j) = 4j + 4$, lo que crece de $644$ (entre $j = 160$ y $j = 161$) a $676$ (entre $j = 168$ y $j = 169$). En consecuencia, la amplitud del rango de candidatos $K \le g(j)/3$ crece suavemente de $215$ pares en $j = 160$ hasta $229$ pares en $j = 169$, manteni\'endose estrictamente por debajo del tope uniforme $2 \cdot 150 = 300$ impuesto por el bucle \texttt{allRange 0 150} en \texttt{gLibre6M}. Este margen de seguridad ($229 < 300$) garantiza que ning\'un candidato $K \le g(j)/3$ queda truncado en ning\'un valor del bloque 16.
+
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 puro y alcance honesto}
+
+El paquete formal consta de \path{Teorema983F116.lean} y \path{Teorema983F116Verificado.lean}, compilados en serie en Lean 4.36.0 puro sin Mathlib (\texttt{EXIT\_CODE = 0}, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide}).
+
+\begin{center}
+\tablacaption{Tabla 3: Correspondencia formal y axiomas certificados (\texttt{\#print axioms}) en Lean 4.36.0 puro.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{5.5cm}p{5.8cm}p{3.8cm}}
+\hline
+Declaraci\'on Lean 4 & Rol en la demostraci\'on & Axiomas \\
+\hline
+\path{teorema_983_f1_16} & Teorema \#983 (\texttt{f1\_16}) & \texttt{0} axiomas \\
+\path{motor1_bloque_j_160_169} & Paso 2: puente universal a $j \in [160, 169]$ & \texttt{[propext, Quot.sound]} \\
+\path{motor2_pasaQR6M_sound} & Paso 2: correcci\'on de \texttt{pasaQR6M} sobre $L^2$ & \texttt{[propext]} \\
+\path{motor3_clasificacion_bloque_160_169} & Paso 3: factor $17 \mid g(161)$ y $9$ valores activos & \texttt{0} axiomas \\
+\path{motor4_testigo_sobreviviente_j163} & Paso 4: testigo \'unico $j=163$ ($N_* > 6{,}034{,}536$) & \texttt{0} axiomas \\
+\path{teorema_maestro_983} & Conjunci\'on maestra certificada & \texttt{[propext, Quot.sound]} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\noindent\textbf{Cierre honesto.}
+Queda completamente demostrado y certificado en Lean 4.36.0 puro (sin Mathlib) y SymPy el Teorema \#983 (\texttt{f1\_16}) junto con sus cuatro motores estructurales: el puente universal a los diez valores $j \in [160, 169]$, la correcci\'on universal $\forall L \in \N,\, \mathrm{pasaQR6M}(L^2) = \mathrm{true}$, la clasificaci\'on exacta de $j = 161$ ($17 \mid g(161) = 93{,}925$) frente a los nueve valores activos, y la auditor\'ia completa del \'unico sobreviviente QR en $j = 163$ ($N_* = 14{,}826{,}953 > 6{,}034{,}536$).
+
+Desde el punto de vista de la reproducibilidad formal en MILO, el paquete \path{166_Teorema_983_F1_16_Cierre_Aislado_6M} es completamente autocontenido y compila en el n\'ucleo puro de Lean 4.36.0 sin Mathlib (\texttt{EXIT\_CODE = 0}, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide}, sin \texttt{Classical.choice} y \texttt{0} axiomas en \path{teorema_983_f1_16}, Motor 3 y Motor 4). El cierre de los bloques restantes de la Secci\'on 8.55, el cierre global de $N_3$ y la resoluci\'on del problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$ permanecen abiertos fuera de este teorema individual.
+
+\end{document}
